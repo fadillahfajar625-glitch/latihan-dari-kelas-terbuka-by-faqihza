@@ -1,0 +1,40 @@
+import csv
+# 1.tentukan wadah yang akan digunakan diawal
+semua_log = []
+ip_unik = set()
+kolom_csv = ('waktu','status','ip','massage')
+# 2.rancang alur "input --> proses --> output"
+try:
+  with open('log_server.csv','r') as wadah:
+    for nomor,baris in enumerate(wadah, start=1):
+      try:
+        bagian = baris.strip().split(' ',4)
+        if len(bagian) < 5:
+          raise ValueError('format baris tidak lengkap') 
+        log_semua = {
+          'waktu' : f'{bagian[0]} {bagian[1]}',
+          'status' : bagian[2],
+          'ip' : bagian[3],
+          'massage' : bagian[4]}
+        semua_log.append(log_semua)
+        ip_unik.add(bagian[3]) 
+      except ValueError as ver:
+        print(f'baris {nomor} dilewati {ver}')
+except FileNotFoundError :
+  print('file tidak terdeteksi')
+log_error = [log for log in semua_log if log ['status'] == 'ERROR']
+# 3.menyaring dan menghitung 
+print('hasil Parsing log')
+for item in semua_log:
+  print(f'[{item['waktu']}] ({item['status']}) IP : {item['ip']} -->'
+        f' {item['massage']}')
+print("\n=== RINGKASAN ===")
+print(f"Total Log Valid : {len(semua_log)}")
+print(f"Jumlah ERROR    : {len(log_error)}")
+print(f"IP Terdeteksi   : {ip_unik}")
+
+
+with open("semua_log.csv", "w", newline="") as f_csv:
+  writer = csv.DictWriter(f_csv, fieldnames=kolom_csv)
+  writer.writeheader()
+  writer.writerows(semua_log)
